@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neural Vision Caption AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --tertiary-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --success-gradient: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            --neon-blue: #00d4ff;
+            --neon-purple: #b537f2;
+            --neon-pink: #ff006e;
+            --neon-green: #39ff14;
+        }
+
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(-45deg, #0f0c29, #302b63, #24243e, #1a1a2e);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .neon-box {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                0 0 20px rgba(0, 212, 255, 0.1);
+        }
+
+        .neon-glow {
+            filter: drop-shadow(0 0 10px var(--neon-blue));
+            animation: neonPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes neonPulse {
+            0%, 100% { filter: drop-shadow(0 0 10px var(--neon-blue)); }
+            50% { filter: drop-shadow(0 0 25px var(--neon-blue)) drop-shadow(0 0 35px rgba(0, 212, 255, 0.5)); }
+        }
+
+        .gradient-text {
+            background: linear-gradient(45deg, var(--neon-blue), var(--neon-purple), var(--neon-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientFlow 3s ease-in-out infinite;
+        }
+
+        @keyframes gradientFlow {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .floating-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(40px);
+            animation: float 6s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        .floating-orb:nth-child(1) {
+            background: linear-gradient(45deg, var(--neon-blue), transparent);
+            animation-delay: 0s;
+        }
+
+        .floating-orb:nth-child(2) {
+            background: linear-gradient(45deg, var(--neon-purple), transparent);
+            animation-delay: 2s;
+        }
+
+        .floating-orb:nth-child(3) {
+            background: linear-gradient(45deg, var(--neon-pink), transparent);
+            animation-delay: 4s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            33% { transform: translateY(-20px) rotate(120deg); }
+            66% { transform: translateY(10px) rotate(240deg); }
+        }
+
+        .hover-lift {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .hover-lift:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 
+                0 20px 40px rgba(0, 0, 0, 0.4),
+                0 0 30px rgba(0, 212, 255, 0.3);
+        }
+
+        .upload-zone {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(181, 55, 242, 0.1));
+            border: 2px dashed rgba(0, 212, 255, 0.5);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-zone::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .upload-zone:hover::before {
+            left: 100%;
+        }
+
+        .upload-zone:hover {
+            border-color: var(--neon-blue);
+            box-shadow: 
+                inset 0 0 20px rgba(0, 212, 255, 0.2),
+                0 0 20px rgba(0, 212, 255, 0.3);
+        }
+
+        .neon-button {
+            background: linear-gradient(45deg, rgba(0, 212, 255, 0.2), rgba(181, 55, 242, 0.2));
+            border: 1px solid rgba(0, 212, 255, 0.5);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .neon-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .neon-button:hover::before {
+            left: 100%;
+        }
+
+        .neon-button:hover {
+            background: linear-gradient(45deg, rgba(0, 212, 255, 0.3), rgba(181, 55, 242, 0.3));
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .processing-animation {
+            background: linear-gradient(90deg, #667eea, #764ba2, #667eea);
+            background-size: 200% 100%;
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        .typing-indicator {
+            display: inline-flex;
+            gap: 4px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--neon-blue);
+            animation: typingBounce 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typingBounce {
+            0%, 80%, 100% {
+                transform: scale(0);
+                opacity: 0.5;
+            }
+            40% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .feature-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(181, 55, 242, 0.1));
+            border-color: rgba(0, 212, 255, 0.3);
+            box-shadow: 0 8px 25px rgba(0, 212, 255, 0.2);
+        }
+
+        .caption-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .caption-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.1), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .caption-card:hover::before {
+            left: 100%;
+        }
+
+        .caption-card:hover {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.15), rgba(181, 55, 242, 0.05));
+            border-color: rgba(0, 212, 255, 0.4);
+            box-shadow: 0 15px 35px rgba(0, 212, 255, 0.2);
+            transform: translateY(-3px);
+        }
+
+        .confidence-bar {
+            background: linear-gradient(90deg, var(--neon-green), var(--tertiary-gradient));
+            transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 10px rgba(57, 255, 20, 0.5);
+        }
+
+        .loading-spinner {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .slide-in-up {
+            animation: slideInUp 0.6s ease-out;
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .neural-grid {
+            background-image: 
+                radial-gradient(circle at 1px 1px, rgba(0, 212, 255, 0.2) 1px, transparent 0);
+            background-size: 20px 20px;
+            opacity: 0.3;
+        }
+
+        .glow-text {
+            text-shadow: 0 0 20px currentColor;
+        }
+
+        .cyber-border {
+            position: relative;
+        }
+
+        .cyber-border::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, var(--neon-blue), var(--neon-purple), var(--neon-pink), var(--neon-blue));
+            border-radius: inherit;
+            padding: 1px;
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask-composite: exclude;
+            animation: borderRotate 3s linear infinite;
+        }
+
+        @keyframes borderRotate {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+
+        .hologram {
+            background: linear-gradient(
+                45deg,
+                transparent 30%,
+                rgba(0, 212, 255, 0.1) 50%,
+                transparent 70%
+            );
+            background-size: 200% 200%;
+            animation: hologramScan 3s ease-in-out infinite;
+        }
+
+        @keyframes hologramScan {
+            0%, 100% { background-position: 0% 0%; }
+            50% { background-position: 100% 100%; }
+        }
+
+        @media (max-width: 768px) {
+            .floating-orb {
+                width: 150px !important;
+                height: 150px !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 relative">
+    <!-- Floating Background Orbs -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none">
+        <div class="floating-orb w-96 h-96 top-1/4 left-1/4"></div>
+        <div class="floating-orb w-80 h-80 top-3/4 right-1/4"></div>
+        <div class="floating-orb w-72 h-72 top-1/2 left-1/2"></div>
+    </div>
+
+    <!-- Neural Grid Background -->
+    <div class="fixed inset-0 neural-grid pointer-events-none"></div>
+
+    <div class="relative z-10 max-w-7xl mx-auto">
+        <!-- Ultra-Modern Header -->
+        <div class="text-center mb-12 fade-in">
+            <div class="flex items-center justify-center mb-6">
+                <div class="relative mr-6">
+                    <div class="w-20 h-20 neon-glow flex items-center justify-center">
+                        <svg class="w-12 h-12 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <div class="absolute -top-2 -right-2 w-6 h-6 bg-gradient-to-r from-pink-500 to-purple-500 rounded-full animate-ping"></div>
+                    <div class="absolute -top-2 -right-2 w-6 h-6 bg-gradient-to-r from-pink-500 to-purple-500 rounded-full"></div>
+                </div>
+                <div class="text-left">
+                    <h1 class="text-7xl font-black gradient-text mb-2 tracking-tight">
+                        NEURAL VISION
+                    </h1>
+                    <p class="text-2xl text-blue-300 font-light tracking-wide glow-text">
+                        Next-Gen AI Image Captioning
+                    </p>
+                </div>
+            </div>
+            <div class="max-w-4xl mx-auto">
+                <p class="text-xl text-gray-300 leading-relaxed mb-4">
+                    Experience the future of computer vision. Our advanced neural networks combine cutting-edge 
+                    <span class="text-blue-400 font-semibold">deep learning</span> with 
+                    <span class="text-purple-400 font-semibold">natural language processing</span> 
+                    to understand and describe images with human-like intelligence.
+                </p>
+                <div class="flex justify-center space-x-8 text-sm text-gray-400">
+                    <div class="flex items-center">
+                        <div class="w-2 h-2 bg-green-400 rounded-full mr-2 animate-pulse"></div>
+                        ResNet-50 Vision
+                    </div>
+                    <div class="flex items-center">
+                        <div class="w-2 h-2 bg-blue-400 rounded-full mr-2 animate-pulse"></div>
+                        Transformer NLP
+                    </div>
+                    <div class="flex items-center">
+                        <div class="w-2 h-2 bg-purple-400 rounded-full mr-2 animate-pulse"></div>
+                        Real-time Processing
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Interface Grid -->
+        <div class="grid lg:grid-cols-2 gap-8">
+            <!-- Enhanced Upload Section -->
+            <div class="space-y-8">
+                <!-- Upload Card -->
+                <div class="neon-box rounded-3xl p-8 hover-lift slide-in-up cyber-border">
+                    <div class="flex items-center mb-6">
+                        <div class="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-500 rounded-lg mr-3 flex items-center justify-center">
+                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                            </svg>
+                        </div>
+                        <h2 class="text-3xl font-bold text-white glow-text">Image Input</h2>
+                    </div>
+                    
+                    <!-- Premium Upload Zone -->
+                    <div id="uploadArea" class="upload-zone rounded-2xl p-12 text-center cursor-pointer mb-6 hologram">
+                        <div class="mb-6">
+                            <svg class="w-16 h-16 text-blue-400 mx-auto mb-4 neon-glow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-2xl font-bold text-white mb-3">Drop your image here</h3>
+                        <p class="text-gray-300 mb-2">or click to browse</p>
+                        <p class="text-sm text-gray-500">Supports JPG, PNG, GIF up to 10MB</p>
+                        <input id="fileInput" type="file" accept="image/*" class="hidden"/>
+                    </div>
+
+                    <!-- Advanced Camera Controls -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <button id="cameraBtn" class="neon-button rounded-xl py-4 px-6 text-white font-semibold text-lg flex items-center justify-center hover-lift">
+                            <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                            <span id="cameraBtnText">Activate Camera</span>
+                        </button>
+                        
+                        <button id="captureBtn" class="hidden neon-button rounded-xl py-4 px-6 text-white font-semibold text-lg flex items-center justify-center hover-lift bg-gradient-to-r from-green-500 to-teal-500">
+                            <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                            </svg>
+                            Capture Frame
+                        </button>
+                    </div>
+
+                    <!-- Live Camera Preview -->
+                    <div id="cameraPreview" class="hidden mt-6">
+                        <div class="relative rounded-2xl overflow-hidden">
+                            <video id="video" autoplay playsinline class="w-full rounded-2xl shadow-2xl"></video>
+                            <div class="absolute inset-0 border-2 border-red-500 rounded-2xl animate-pulse pointer-events-none"></div>
+                        </div>
+                    </div>
+                    
+                    <canvas id="canvas" class="hidden"></canvas>
+                </div>
+
+                <!-- Enhanced Image Preview -->
+                <div id="imagePreviewSection" class="hidden neon-box rounded-3xl p-8 hover-lift slide-in-up">
+                    <div class="flex items-center mb-6">
+                        <div class="w-8 h-8 bg-gradient-to-r from-green-500 to-teal-500 rounded-lg mr-3 flex items-center justify-center">
+                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-2xl font-bold text-white glow-text">Neural Analysis Preview</h3>
+                    </div>
+                    <div class="relative group">
+                        <img id="imagePreview" alt="Preview" class="w-full rounded-2xl shadow-2xl transition-all duration-500 group-hover:scale-105"/>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                        <div class="absolute bottom-4 left-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                            <p class="text-white text-sm bg-black/50 rounded-lg px-3 py-2 backdrop-blur-sm">
+                                Ready for AI processing...
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enhanced Results Section -->
+            <div class="space-y-8">
+                <!-- Advanced Processing Status -->
+                <div id="processingSection" class="hidden neon-box rounded-3xl p-8 hover-lift slide-in-up">
+                    <div class="flex items-center mb-6">
+                        <div class="w-8 h-8 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-lg mr-3 flex items-center justify-center">
+                            <svg class="w-5 h-5 text-white loading-spinner" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-2xl font-bold text-white glow-text">Neural Processing</h3>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span id="processingStep" class="text-gray-300 text-lg">Initializing neural networks...</span>
+                            <div class="typing-indicator">
+                                <div class="typing-dot"></div>
+                                <div class="typing-dot"></div>
+                                <div class="typing-dot"></div>
+                            </div>
+                        </div>
+                        <div class="w-full bg-gray-800 rounded-full h-3 overflow-hidden">
+                            <div class="processing-animation h-full rounded-full transition-all duration-300"></div>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-sm text-gray-400 font-mono">Analyzing 50M+ neural parameters...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Premium Features Display -->
+                <div id="featuresSection" class="hidden neon-box rounded-3xl p-8 hover-lift slide-in-up">
+                    <div class="flex items-center mb-6">
+                        <div class="w-8 h-8 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg mr-3 flex items-center justify-center">
+                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-2xl font-bold text-white glow-text">Neural Features Detected</h3>
+                    </div>
+                    <div id="featuresGrid" class="grid grid-cols-2 gap-4">
+                        <!-- Features will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Ultra-Modern Captions Display -->
+                <div id="captionsSection" class="hidden neon-box rounded-3xl p-8 hover-lift slide-in-up">
+                    <div class="flex items-center mb-6">
+                        <div class="w-8 h-8 bg-gradient-to-r from-green-500 to-blue-500
